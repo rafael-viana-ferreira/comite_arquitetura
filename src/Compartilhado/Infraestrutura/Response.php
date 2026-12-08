@@ -1,6 +1,6 @@
 <?php 
 
-namespace App\Http;
+namespace App\Compartilhado\Infraestrutura;
 
 class Response {
     public function responseHttp($caminhoUri)
