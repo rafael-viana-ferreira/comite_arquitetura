@@ -3,22 +3,15 @@
 namespace App\Compartilhado\Infraestrutura;
 
 class Response {
-    public function responseHttp($caminhoUri)
+    public static function json(mixed $corpo, int $status = 200): mixed
     {
-        $caminhoUrlRedirecionamento = $caminhoUri;
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
 
-        switch ($caminhoUrlRedirecionamento) {
-            case '/':
-                return['status' => 200, 'versao' => '1.0.0', 'corpo' => 'pagina_inicial'];
-                break;
-
-            case '/saude':
-                return['status' => 200,  'versao' => '1.0.0', 'corpo' => 'pagina_saude'];
-                break;
-
-            default:
-                return['status' => 404,  'versao' => '1.0.0', 'corpo' => 'pagina_nao_encontrada'];
-                break;
-        }
+        return json_encode([
+            'status' => $status,
+            'versao' => '1.0.0',
+            'corpo'  => $corpo,
+        ], JSON_UNESCAPED_UNICODE);
     }
 }

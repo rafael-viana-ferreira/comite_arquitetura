@@ -13,3 +13,14 @@ Verifiquei se não tinha dependências duplicadas ou libs, mudei ambas de ordem 
 
 ### 4. Como destravei (Solução)?
 Bom, basicamente achei um repositório e nele percebi que a cada versão da minha imagem o nome de dependências e libs muda. Com isso, percebi que na versão do PHP 8.4 sempre temos uma lib repetida, sendo elas chamadas primeiramente com um `-dev` na frente e logo depois no script de instalação que o Docker roda dentro do meu `RUN`; e no Nginx percebi que o arquivo `default.conf` estava escrito de forma errada.
+
+## Segunda semana, 
+Estou implementando o roteamento estruturado no meu sistema 
+
+### 2. Qual erro exato apareceu?
+não consegui tratar corretamente minhas rotas no dispach 
+
+### 3. Como destravei (Solução)?
+https://stackoverflow.com/questions/42873809/in-what-layer-do-controllers-fit-in-layered-architecture-ddd
+entendi que poderia utilizar controllers no meu DDD e corrigi uma variavel prefix que tinha o caminho correto do meu roteamento de controllers 
+claro vi também que a ideia é utilizar esses controllers em interface/http/controller pois assim consigo mudar oque é visualização doque é regra de negocio 
