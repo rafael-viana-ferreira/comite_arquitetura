@@ -1,32 +1,57 @@
-<?php
+<?php 
 
 namespace App\Compartilhado\Infraestrutura;
 
-class Roteador {
+use App\Compartilhado\Interface\Http\Controllers\NotFoundController;
+use App\Compartilhado\Infraestrutura\Request;
+use App\Compartilhado\Infraestrutura\Response;
 
-    public static function dispatch($rota)
+class Roteador
+{
+    public static function dispatch(array $routes)
     {
-        $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        
+        if (isset($_GET['url'])) {
+            $url = $_GET['url'];
+        } else {
+            $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+            $url = parse_url($requestUri, PHP_URL_PATH) ?: '/';
+        }
 
-        $rotaFiltrada = '#^' . preg_replace('/\{id\}/', '(\d+)', $rota) . '$#';
-        $rotaFiltrada = preg_replace('/\{[a-zA-Z_][a-zA-Z0-9_]*\}/', '([^/]+)', $rotaFiltrada);
+        $url = '/' . trim($url, '/');
 
-        $params = [];
+        $prefixController = 'App\\Compartilhado\\Interface\\Http\\Controllers\\';
+        $routeFound = false;
 
-        if (preg_match($rotaFiltrada, $uri, $matches)) {
-            $partes = explode('/', trim($uri, '/'));
-            $ultimo = end($partes);
+        foreach ($routes as $route) {
+           
+            $pattern = '#^' . preg_replace('/\{arquivo\}/', '([\w\d\s\.\-_]+)', $route['path']) . '$#';
 
-            if (count($partes) >= 2 && ctype_digit($ultimo)) {
-                array_pop($partes);
-                $params[0] = '/' . implode('/', $partes);
-                $params[1] = (int) $ultimo;
-            } else {
-                $params[0] = $uri;
+            if (preg_match($pattern, $url, $matches)) {
+                array_shift($matches);
+
+                $routeFound = true;
+
+                if ($route['method'] !== Request::method()) {
+                    echo Response::json([
+                        'error' => true,
+                        'success' => false,
+                        'message' => 'Sorry, method not allowed.',
+                    ], 405);
+                    return;
+                }
+
+                [$controller, $action] = explode('@', $route['action']);
+                $controllerClass = $prefixController . $controller;
+                $controllerInstance = new $controllerClass();
+                $controllerInstance->$action(new Request(), new Response(), $matches);
+                return;
             }
-
-            print_r($params);
+        }
+        // @phpstan-ignore booleanNot.alwaysTrue
+        if (!$routeFound) {
+            $notFoundController = new NotFoundController();
+            $notFoundController->index(new Request(), new Response());
         }
     }
-
 }

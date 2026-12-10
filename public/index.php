@@ -4,7 +4,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Compartilhado\Infraestrutura\Bootstrap;
 
-declare(strict_types=1);
+// declare(strict_types=1);
 
 try {
     Bootstrap::contructor();

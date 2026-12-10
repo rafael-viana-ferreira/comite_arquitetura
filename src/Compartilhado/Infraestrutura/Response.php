@@ -3,7 +3,7 @@
 namespace App\Compartilhado\Infraestrutura;
 
 class Response {
-    public function json(mixed $corpo, int $status = 200): string
+    public static function json(mixed $corpo, int $status = 200): mixed
     {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');

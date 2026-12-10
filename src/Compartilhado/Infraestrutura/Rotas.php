@@ -2,7 +2,7 @@
 
 namespace App\Compartilhado\Infraestrutura;
 
-class Route
+class Rotas
 {
     private static array $routes = [];
 

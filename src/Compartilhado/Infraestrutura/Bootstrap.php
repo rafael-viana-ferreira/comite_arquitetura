@@ -2,18 +2,16 @@
 
 namespace App\Compartilhado\Infraestrutura;
 
+require_once __DIR__ . '/catalogoServicos.php';
 
-
-use App\Compartilhado\Infraestrutura\Response;
 use App\Compartilhado\Infraestrutura\Roteador;
+use App\Compartilhado\Infraestrutura\Rotas;
 
 class Bootstrap {
 
     public static function contructor () 
     {
-        $requisicoesUrl = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        $respostaServidor = new Roteador();
-        $retornoServidor = $respostaServidor->dispatch($requisicoesUrl);
+        Roteador::dispatch(Rotas::routes());
     }
 
 }

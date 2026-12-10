@@ -1,7 +1,9 @@
 <?php 
 
-Route::get('/', 'telaHome@renderizarTela');
-Route::get('/', 'telaSaude@renderizarTela');
+use App\Compartilhado\Infraestrutura\Rotas;
+
+Rotas::get('/', 'HomeController@index');
+Rotas::get('/saude', 'SaudeController@index');
 //Route::post('/', '');
 //Route::put('/', '');
 //Route::delete('/', '');
