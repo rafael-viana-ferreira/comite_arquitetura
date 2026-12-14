@@ -5,6 +5,7 @@ namespace App\Compartilhado\Infraestrutura;
 use App\Compartilhado\Interface\Http\Controllers\NotFoundController;
 use App\Compartilhado\Infraestrutura\Request;
 use App\Compartilhado\Infraestrutura\Response;
+use App\Compartilhado\Infraestrutura\Container;
 
 class Roteador
 {
@@ -43,7 +44,7 @@ class Roteador
 
                 [$controller, $action] = explode('@', $route['action']);
                 $controllerClass = $prefixController . $controller;
-                $controllerInstance = new $controllerClass();
+                $controllerInstance = Container::get($controllerClass);
                 $controllerInstance->$action(new Request(), new Response(), $matches);
                 return;
             }
