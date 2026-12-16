@@ -2,9 +2,9 @@
 
 namespace App\Catalogo\Aplicacao;
 
-use App\Catalogo\Dominio\Eventos;
+use App\Catalogo\Dominio\Evento;
 
-class ResultadoListarEventos
+readonly class ResultadoListarEventos
 {
     public array $eventos;
 
@@ -13,3 +13,4 @@ class ResultadoListarEventos
         $this->eventos = $eventos;
     }
 }
+

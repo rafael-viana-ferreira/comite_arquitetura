@@ -2,13 +2,13 @@
 
 namespace App\Catalogo\Aplicacao;
 
-use App\Catalogo\Infraestrutura\EventosEmMemoria;
+use App\Catalogo\Dominio\Eventos;
 
 class ListarEventos
 {
-    private EventosEmMemoria $eventos;
+    private Eventos $eventos;
 
-    public function __construct(EventosEmMemoria $eventos)
+    public function __construct(Eventos $eventos)
     {
         $this->eventos = $eventos;
     }

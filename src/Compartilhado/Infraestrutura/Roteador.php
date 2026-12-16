@@ -1,17 +1,13 @@
-<?php 
+<?php
 
 namespace App\Compartilhado\Infraestrutura;
 
 use App\Compartilhado\Interface\Http\Controllers\NotFoundController;
-use App\Compartilhado\Infraestrutura\Request;
-use App\Compartilhado\Infraestrutura\Response;
-use App\Compartilhado\Infraestrutura\Container;
 
 class Roteador
 {
     public static function dispatch(array $routes)
     {
-        
         if (isset($_GET['url'])) {
             $url = $_GET['url'];
         } else {
@@ -22,37 +18,80 @@ class Roteador
         $url = '/' . trim($url, '/');
 
         $prefixController = 'App\\Compartilhado\\Interface\\Http\\Controllers\\';
-        $routeFound = false;
 
         foreach ($routes as $route) {
-           
-            $pattern = '#^' . preg_replace('/\{arquivo\}/', '([\w\d\s\.\-_]+)', $route['path']) . '$#';
+            $partes = preg_split(
+                '/(\{[^\/{}]+\})/',
+                $route['path'],
+                -1,
+                PREG_SPLIT_DELIM_CAPTURE
+            );
 
-            if (preg_match($pattern, $url, $matches)) {
-                array_shift($matches);
+            $pattern = '';
 
-                $routeFound = true;
-
-                if ($route['method'] !== Request::method()) {
-                    echo Response::json([
-                        'error' => true,
-                        'success' => false,
-                        'message' => 'Sorry, method not allowed.',
-                    ], 405);
-                    return;
+            foreach ($partes as $parte) {
+                if (preg_match('/^\{[^\/{}]+\}$/', $parte)) {
+                    $pattern .= '([^/]+)';
+                } else {
+                    $pattern .= preg_quote($parte, '#');
                 }
+            }
 
-                [$controller, $action] = explode('@', $route['action']);
-                $controllerClass = $prefixController . $controller;
-                $controllerInstance = Container::get($controllerClass);
-                $controllerInstance->$action(new Request(), new Response(), $matches);
+            $pattern = '#^' . $pattern . '$#';
+
+            if (!preg_match($pattern, $url, $matches)) {
+                continue;
+            }
+
+            array_shift($matches);
+
+            if ($route['method'] !== Request::method()) {
+                echo Response::json([
+                    'error' => true,
+                    'success' => false,
+                    'message' => 'Sorry, method not allowed.',
+                ], 405);
+
                 return;
             }
+
+            [$controller, $action] = explode('@', $route['action']);
+
+            $controllerClass = $prefixController . $controller;
+
+            $controllerInstance = Container::get($controllerClass);
+
+            $parametros = array_map(
+                static function ($parametro) {
+                    return ctype_digit((string) $parametro)
+                        ? (int) $parametro
+                        : $parametro;
+                },
+                $matches
+            );
+
+            $resultado = $controllerInstance->$action(
+                new Request(),
+                new Response(),
+                ...$parametros
+            );
+
+            if ($resultado !== null) {
+                echo $resultado;
+            }
+
+            return;
         }
-        // @phpstan-ignore booleanNot.alwaysTrue
-        if (!$routeFound) {
-            $notFoundController = new NotFoundController();
-            $notFoundController->index(new Request(), new Response());
+
+        $notFoundController = new NotFoundController();
+
+        $resultado = $notFoundController->index(
+            new Request(),
+            new Response()
+        );
+
+        if ($resultado !== null) {
+            echo $resultado;
         }
     }
 }

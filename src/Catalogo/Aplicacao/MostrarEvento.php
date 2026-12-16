@@ -2,20 +2,26 @@
 
 namespace App\Catalogo\Aplicacao;
 
-use App\Catalogo\Infraestrutura\EventosEmMemoria;
 use App\Catalogo\Dominio\Eventos;
+use App\Catalogo\Aplicacao\Excecoes\EventoNaoEncontrado;
 
 class MostrarEvento
 {
-    private EventosEmMemoria $eventos;
+    private Eventos $eventos;
 
-    public function __construct(EventosEmMemoria $eventos)
+    public function __construct(Eventos $eventos)
     {
         $this->eventos = $eventos;
     }
 
-    public function executar(int $id): ?Eventos
+    public function executar(int $id): ResultadoMostrarEvento
     {
-        return $this->eventos->buscarPorId($id);
+        $evento = $this->eventos->buscarPorId($id);
+
+        if ($evento === null) {
+            throw new EventoNaoEncontrado();
+        }
+
+        return new ResultadoMostrarEvento($evento);
     }
 }
